@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wi-Fi 6 রাউটার বাছাই সহায়িকা | ৪০০০ টাকায় সেরা</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Chosen Palette: Calm Tech -->
+    <!-- Application Structure Plan: The application is designed as a single-page interactive dashboard. It starts with a hero section explaining the need for Wi-Fi 6. The core is an interactive comparison tool where users can select a router to see its detailed analysis and a dynamic radar chart comparing key specs. This is more engaging than a static table. A "Use-Case Selector" acts as a guided recommendation engine, helping users find the best router for their specific needs (e.g., gaming, large home). This task-oriented approach simplifies decision-making. The structure concludes with a buying guide. This architecture transforms the linear report into an exploratory tool, prioritizing user interaction and personalized discovery over passive reading. -->
+    <!-- Visualization & Content Choices:
+        - Report Info: Router specifications (Table 1) -> Goal: Compare -> Viz/Method: Interactive Radar Chart (Chart.js) -> Interaction: Click on router tabs to update chart data -> Justification: Radar charts provide a powerful multi-variate comparison at a glance, making it easier to see strengths and weaknesses than a numerical table.
+        - Report Info: Use-case recommendations (Table 2) -> Goal: Guide/Recommend -> Viz/Method: Interactive Buttons -> Interaction: Click on a use-case (e.g., 'Gaming') to highlight the recommended router and show a specific text block -> Justification: This transforms a static recommendation table into a personalized "quiz," directly answering the user's primary question and increasing engagement.
+        - Report Info: Price data -> Goal: Compare -> Viz/Method: Bar Chart (Chart.js) -> Interaction: Static view for quick comparison -> Justification: A bar chart is the most intuitive way to visualize price differences.
+        - Report Info: Router analysis text -> Goal: Inform -> Viz/Method: Dynamic content panels -> Interaction: Content changes based on selected router tab -> Justification: Prevents information overload by showing details only for the selected item, keeping the UI clean.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+
+        .tab-active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .tab-inactive {
+            background-color: white;
+            color: #374151;
+            border-color: #d1d5db;
+        }
+
+        .dark .tab-inactive {
+            background-color: #374151;
+            color: #d1d5db;
+            border-color: #4b5563;
+        }
+
+        .recommendation-card-active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-color: #3b82f6;
+        }
+
+        .dark .recommendation-card-active {
+            border-color: #60a5fa;
+        }
+    </style>
+</head>
+
+
+    <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="w-10"></div>
+            <div class="text-center">
+                <h1 class="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400">৪০০০ টাকায় সেরা Wi-Fi 6
+                    রাউটার কোনটি?</h1>
+                <p class="text-center text-gray-600 dark:text-gray-400 mt-1">আপনার বাড়ির জন্য সঠিক রাউটার বেছে নিন</p>
+            </div>
+            <button id="theme-toggle"
+                class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
+                aria-label="Toggle theme">
+                <span id="theme-icon" class="text-xl">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+
+        <section id="intro" class="text-center mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">Wi-Fi 6: শুধু স্পিড নয়, স্মার্ট
+                কানেক্টিভিটি</h2>
+            <p class="max-w-3xl mx-auto text-gray-600 dark:text-gray-400">
+                একাধিক ডিভাইস একসাথে চললে ইন্টারনেট স্লো হয়ে যায়? অনলাইন ক্লাস, গেমিং বা 4K স্ট্রিমিং-এ বাফারিং হয়? এর
+                সমাধান হতে পারে Wi-Fi 6। এই প্রযুক্তি শুধু দ্রুততম স্পিডই দেয় না, বরং একাধিক ডিভাইসকে একসাথে স্থিতিশীল
+                এবং ল্যাগ-মুক্ত সংযোগ দিতে নেটওয়ার্কের কার্যক্ষমতা বাড়ায়।
+            </p>
+            <div
+                class="mt-6 text-sm text-red-800 dark:text-red-200 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-600/50 rounded-lg p-3 max-w-2xl mx-auto">
+                <strong>গুরুত্বপূর্ণ তথ্য:</strong> এই বাজেটের প্রায় সব AX1500 রাউটারে Wi-Fi 6 প্রযুক্তি শুধু 5GHz
+                ব্যান্ডে কাজ করে। 2.4GHz ব্যান্ডটি পুরনো Wi-Fi 4 প্রযুক্তিতে চলে।
+            </div>
+        </section>
+
+        <section id="comparison"
+            class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mb-12 transition-colors duration-300">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-gray-100">প্রতিযোগীদের মধ্যে
+                তুলনামূলক বিশ্লেষণ</h2>
+
+            <div id="tabs" class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+                <button data-router="tp-link"
+                    class="router-tab tab-active text-sm md:text-base font-semibold py-2 px-4 rounded-full border-2 transition-all duration-300">TP-Link
+                    Archer AX15</button>
+                <button data-router="tenda"
+                    class="router-tab tab-inactive text-sm md:text-base font-semibold py-2 px-4 rounded-full border-2 transition-all duration-300">Tenda
+                    TX2 Pro</button>
+                <button data-router="totolink"
+                    class="router-tab tab-inactive text-sm md:text-base font-semibold py-2 px-4 rounded-full border-2 transition-all duration-300">TOTOlink
+                    X2000R</button>
+            </div>
+
+            <div class="grid md:grid-cols-5 gap-8 items-center">
+                <div id="router-details" class="md:col-span-3 transition-opacity duration-500">
+                </div>
+
+                <div class="md:col-span-2">
+                    <div class="chart-container">
+                        <canvas id="specRadarChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">ফিচার তুলনা (স্কোরভিত্তিক)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendation" class="mb-12">
+            <h2 class="text-2xl font-bold text-center mb-2 text-gray-800 dark:text-gray-100">আপনার জন্য সেরা রাউটার
+                কোনটি?</h2>
+            <p class="text-center text-gray-600 dark:text-gray-400 mb-8">আপনার প্রধান ব্যবহার কোনটি, তার উপর ক্লিক করে
+                সেরা মডেলটি খুঁজে নিন।</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <button data-usecase="gaming"
+                    class="use-case-btn bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border-2 border-transparent text-center transition-all duration-300 hover:shadow-md hover:border-blue-500 dark:hover:border-blue-400">
+                    <span class="text-3xl">🎮</span>
+                    <p class="font-semibold mt-2 text-gray-800 dark:text-gray-200">গেমিং ও লো-ল্যাটেন্সি</p>
+                </button>
+                <button data-usecase="streaming"
+                    class="use-case-btn bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border-2 border-transparent text-center transition-all duration-300 hover:shadow-md hover:border-blue-500 dark:hover:border-blue-400">
+                    <span class="text-3xl">📺</span>
+                    <p class="font-semibold mt-2 text-gray-800 dark:text-gray-200">4K স্ট্রিমিং</p>
+                </button>
+                <button data-usecase="coverage"
+                    class="use-case-btn bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border-2 border-transparent text-center transition-all duration-300 hover:shadow-md hover:border-blue-500 dark:hover:border-blue-400">
+                    <span class="text-3xl">🏠</span>
+                    <p class="font-semibold mt-2 text-gray-800 dark:text-gray-200">বড় বাড়ি ও কভারেজ</p>
+                </button>
+                <button data-usecase="smart-home"
+                    class="use-case-btn bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border-2 border-transparent text-center transition-all duration-300 hover:shadow-md hover:border-blue-500 dark:hover:border-blue-400">
+                    <span class="text-3xl">💡</span>
+                    <p class="font-semibold mt-2 text-gray-800 dark:text-gray-200">স্মার্ট হোম</p>
+                </button>
+                <button data-usecase="value"
+                    class="use-case-btn bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border-2 border-transparent text-center transition-all duration-300 hover:shadow-md hover:border-blue-500 dark:hover:border-blue-400">
+                    <span class="text-3xl">💰</span>
+                    <p class="font-semibold mt-2 text-gray-800 dark:text-gray-200">সেরা বাজেট অপশন</p>
+                </button>
+            </div>
+            <div id="recommendation-text"
+                class="mt-8 bg-blue-50 dark:bg-gray-800 border-l-4 border-blue-500 dark:border-blue-400 p-6 rounded-r-lg text-gray-800 dark:text-gray-200 min-h-[100px] transition-all duration-500 opacity-0">
+            </div>
+        </section>
+
+        <section id="final-verdict"
+            class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg transition-colors duration-300">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-gray-100"> চূড়ান্ত রায় ও কেনার
+                নির্দেশিকা</h2>
+            <div class="grid md:grid-cols-3 gap-6 text-center">
+                <div class="border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-blue-600 dark:text-blue-400">সেরা অল-রাউন্ডার</h3>
+                    <p class="font-semibold my-2 text-gray-900 dark:text-gray-100">TP-Link Archer AX15</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">ভারসাম্যপূর্ণ পারফরম্যান্স, নির্ভরযোগ্য
+                        ব্র্যান্ড এবং সেরা সফটওয়্যার ইকোসিস্টেমের জন্য এটি সার্বিকভাবে সেরা পছন্দ।</p>
+                </div>
+                <div class="border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-green-600 dark:text-green-400">সেরা কভারেজ</h3>
+                    <p class="font-semibold my-2 text-gray-900 dark:text-gray-100">Tenda TX2 Pro</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">বড় বাড়ি বা পুরু দেয়ালের জন্য এর ৫টি হাই-গেইন
+                        অ্যান্টেনা সেরা সিন্যাল নিশ্চিত করে। তবে এতে ৩টি LAN পোর্ট আছে।</p>
+                </div>
+                <div class="border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-purple-600 dark:text-purple-400">সেরা বাজেট অপশন</h3>
+                    <p class="font-semibold my-2 text-gray-900 dark:text-gray-100">TOTOlink X2000R</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">সবচেয়ে কম দামে Wi-Fi 6 এবং প্রয়োজনীয় সব ফিচার
+                        (৪টি LAN পোর্ট, EasyMesh) চাইলে এটিই সেরা।</p>
+                </div>
+            </div>
+            <div class="mt-8">
+                <details class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg cursor-pointer">
+                    <summary class="font-semibold text-gray-800 dark:text-gray-100">বাংলাদেশে কেনার জন্য কিছু টিপস
+                    </summary>
+                    <ul class="list-disc list-inside mt-4 text-sm text-gray-700 dark:text-gray-300 space-y-2">
+                        <li><b>নির্ভরযোগ্য দোকান:</b> Star Tech, Ryans Computers, TechLand BD এর মতো দোকান থেকে কিনুন
+                            এবং অফিসিয়াল ওয়ারেন্টি নিশ্চিত করুন।</li>
+                        <li><b>মডেল যাচাই:</b> TP-Link কেনার সময় সম্ভব হলে প্রসেসরের তথ্য (Tri-Core/Dual-Core) যাচাই
+                            করুন।</li>
+                        <li><b>ফার্মওয়্যার আপডেট:</b> কেনার পর প্রথম কাজেই রাউটারের ফার্মওয়্যার সর্বশেষ সংস্করণে আপডেট
+                            করে নিন।</li>
+                        <li><b>ওয়ারেন্টি:</b> কমপক্ষে ১ বছরের অফিসিয়াল ব্র্যান্ড ওয়ারেন্টি আছে কিনা তা নিশ্চিত হয়ে নিন।
+                        </li>
+                    </ul>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 bg-gray-100 dark:bg-gray-800 mt-12 transition-colors duration-300">
+        <p class="text-sm text-gray-500 dark:text-gray-400">একটি ইন্টারেক্টিভ গাইড। সকল তথ্য নির্ভরযোগ্য উৎস থেকে
+            সংগৃহীত।</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const routerData = {
+                'tp-link': {
+                    name: 'TP-Link Archer AX15',
+                    tagline: 'প্রতিষ্ঠিত অল-রাউন্ডার',
+                    price: '৳ ৩,৯৫০ - ৳ ৪,২৫০',
+                    cpu: '১.২৫GHz Dual-Core',
+                    ram: 256,
+                    ports: 4,
+                    antenna: 4,
+                    mesh: 'OneMesh™ / EasyMesh',
+                    imageUrl: 'https://i.ibb.co/0ysN32rG/tp-link-jpg-removebg-preview.png',
+                    description: 'TP-Link একটি বিশ্বস্ত নাম এবং Archer AX15 একটি ভারসাম্যপূর্ণ প্যাকেজ। এর শক্তিশালী হার্ডওয়্যার, ব্যবহারকারী-বান্ধব Tether অ্যাপ এবং OneMesh ইকোসিস্টেম এটিকে সাধারণ ব্যবহারকারী থেকে শুরু করে গেমার পর্যন্ত সবার জন্য একটি চমৎকার পছন্দ করে তুলেছে। ভবিষ্যতের জন্যেও এটি একটি সুরক্ষিত বিনিয়োগ।',
+                    specs: [
+                        { label: 'প্রসেসর', value: 'শক্তিশালী (৮/১০)' },
+                        { label: 'র‍্যাম', value: 'অনেক বেশি (১০/১০)' },
+                        { label: 'LAN পোর্ট', value: 'স্ট্যান্ডার্ড (৮/১০)' },
+                        { label: 'অ্যান্টেনা', value: 'ভালো (৭/১০)' },
+                        { label: 'মেশ সাপোর্ট', value: 'চমৎকার (১০/১০)' },
+                    ],
+                    scores: [8, 10, 8, 7, 10]
+                },
+                'tenda': {
+                    name: 'Tenda TX2 Pro',
+                    tagline: 'কভারেজ প্রতিযোগী',
+                    price: '৳ ৩,৩০০ - ৳ ৩,৬৫০',
+                    cpu: 'অনির্দিষ্ট',
+                    ram: 'অনির্দিষ্ট',
+                    ports: 3,
+                    antenna: 5,
+                    mesh: 'Repeater Mode',
+                    imageUrl: 'https://i.ibb.co/dJ3HzHS8/tenda-jpg-removebg-preview.png',
+                    description: 'যাদের কাছে Wi-Fi সিগন্যালের শক্তি এবং কভারেজ সবচেয়ে বেশি গুরুত্বপূর্ণ, তাদের জন্য Tenda TX2 Pro সেরা। এর ৫টি ৬dBi হাই-গেইন অ্যান্টেনা বড় অ্যাপার্টমেন্ট বা একাধিক দেয়ালযুক্ত বাড়ির জন্য আদর্শ। তবে উন্নত কভারেজের জন্য এতে মাত্র ৩টি LAN পোর্ট দিয়ে আপোস করা হয়েছে।',
+                    specs: [
+                        { label: 'প্রসেসর', value: 'অজানা (৫/১০)' },
+                        { label: 'র‍্যাম', value: 'অজানা (৫/১০)' },
+                        { label: 'LAN পোর্ট', value: 'কম (৬/১০)' },
+                        { label: 'অ্যান্টেনা', value: 'চমৎকার (১০/১০)' },
+                        { label: 'মেশ সাপোর্ট', value: 'সাধারণ (৬/১০)' },
+                    ],
+                    scores: [5, 5, 6, 10, 6]
+                },
+                'totolink': {
+                    name: 'TOTOlink X2000R',
+                    tagline: 'চূড়ান্ত ভ্যালু প্রস্তাব',
+                    price: '৳ ৩,০৫০ - ৳ ৩,৭০০',
+                    cpu: 'Dual-Core',
+                    ram: 16,
+                    ports: 4,
+                    antenna: 4,
+                    mesh: 'EasyMesh',
+                    imageUrl: 'https://i.ibb.co/3y0CZq2q/totolink-jpg-removebg-preview.png',
+                    description: 'যারা সর্বনিম্ন খরচে Wi-Fi 6 প্রযুক্তির জগতে প্রবেশ করতে চান, তাদের জন্য TOTOlink X2000R সেরা। কম দাম সত্ত্বেও এতে ৪টি গিগাবিট LAN পোর্ট, EasyMesh সাপোর্ট এবং WPA3 সিকিউরিটির মতো প্রয়োজনীয় সব ফিচার রয়েছে। তবে এর র‍্যাম তুলনামূলকভাবে বেশ কম।',
+                    specs: [
+                        { label: 'প্রসেসর', value: 'মোটামুটি (৬/১০)' },
+                        { label: 'র‍্যাম', value: 'খুব কম (২/১০)' },
+                        { label: 'LAN পোর্ট', value: 'স্ট্যান্ডার্ড (৮/১০)' },
+                        { label: 'অ্যান্টেনা', value: 'ভালো (৮/১০)' },
+                        { label: 'মেশ সাপোর্ট', value: 'চমৎকার (৯/১০)' },
+                    ],
+                    scores: [6, 2, 8, 8, 9]
+                }
+            };
+
+            const recommendationData = {
+                'gaming': { router: 'tp-link', text: '<strong>গেমিংয়ের জন্য TP-Link Archer AX15 সেরা।</strong> এর শক্তিশালী প্রসেসর এবং স্থিতিশীল ফার্মওয়্যার ল্যাটেন্সি-সংবেদনশীল গেমিং ট্র্যাফিক মসৃণভাবে পরিচালনা করে, যা আপনাকে ল্যাগ-মুক্ত অভিজ্ঞতা দেবে।' },
+                'streaming': { router: 'tp-link', text: '<strong>একাধিক ডিভাইসে 4K স্ট্রিমিংয়ের জন্য TP-Link Archer AX15 অত্যন্ত প্রস্তাবিত।</strong> এর শক্তিশালী প্রসেসিং ক্ষমতা এবং OFDMA প্রযুক্তির কার্যকর বাস্তবায়ন একসাথে একাধিক হাই-ডেফিনিশন স্ট্রিম কোনো বাফারিং ছাড়াই চালাতে পারে।' },
+                'coverage': { router: 'tenda', text: '<strong>বড় বাড়ি বা বেশি দেয়াল থাকলে Tenda TX2 Pro আপনার জন্য সেরা পছন্দ।</strong> এর ৫টি ৬dBi হাই-গেইন অ্যান্টেনা অন্য যেকোনো মডেলের চেয়ে ভালো কভারেজ দেয় এবং Wi-Fi ডেড জোন কমাতে সাহায্য করে।' },
+                'smart-home': { router: 'tp-link', text: '<strong>অনেকগুলো স্মার্ট ডিভাইস পরিচালনার জন্য TP-Link Archer AX15 সবচেয়ে নির্ভরযোগ্য।</strong> এর শক্তিশালী প্রসেসর এবং বেশি র‍্যাম একসাথে অনেকগুলো IoT ডিভাইসকে স্থিতিশীলভাবে সংযুক্ত রাখতে পারে, যা একটি স্মার্ট হোমের জন্য জরুরি।' },
+                'value': { router: 'totolink', text: '<strong>টাকার সেরা মূল্য পেতে চাইলে TOTOlink X2000R অপ্রতিদ্বন্দ্বী।</strong> এটি সর্বনিম্ন মূল্যে Wi-Fi 6, ৪টি গিগাবিট পোর্ট এবং EasyMesh সাপোর্টের মতো সমস্ত প্রয়োজনীয় ফিচার প্রদান করে, যা এটিকে সেরা বাজেট-ফ্রেন্ডলি পছন্দ করে তুলেছে।' }
+            };
+
+            const routerDetailsContainer = document.getElementById('router-details');
+            const routerTabs = document.querySelectorAll('.router-tab');
+            const useCaseBtns = document.querySelectorAll('.use-case-btn');
+            const recommendationTextContainer = document.getElementById('recommendation-text');
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+
+            function updateRouterDetails(routerKey) {
+                const data = routerData[routerKey];
+                routerDetailsContainer.style.opacity = 0;
+                setTimeout(() => {
+                    routerDetailsContainer.innerHTML = `
+                        <img src="${data.imageUrl}" alt="${data.name}" class="w-full h-48 md:h-64 object-contain mb-4" onerror="this.onerror=null;this.src='https://placehold.co/500x400/e2e8f0/94a3b8?text=Image+Not+Found';">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100">${data.name}</h3>
+                        <p class="text-blue-600 dark:text-blue-400 font-semibold mb-2">${data.tagline}</p>
+                        <p class="text-lg font-bold text-gray-700 dark:text-gray-200 mb-4">${data.price}</p>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4 text-justify">${data.description}</p>
+                        <ul class="space-y-2 text-sm">
+                            ${data.specs.map(spec => `
+                                <li class="flex justify-between items-center">
+                                    <span class="font-semibold text-gray-700 dark:text-gray-300">${spec.label}:</span>
+                                    <span class="text-gray-600 dark:text-gray-400">${spec.value}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    `;
+                    routerDetailsContainer.style.opacity = 1;
+                }, 300);
+            }
+
+            const chartColors = {
+                light: {
+                    angleLines: 'rgba(0, 0, 0, 0.1)',
+                    grid: 'rgba(0, 0, 0, 0.1)',
+                    pointLabels: '#1f2937',
+                    ticks: '#6b7280',
+                    ticksBackdrop: 'rgba(255, 255, 255, 0.75)',
+                    legend: '#1f2937'
+                },
+                dark: {
+                    angleLines: 'rgba(255, 255, 255, 0.2)',
+                    grid: 'rgba(255, 255, 255, 0.2)',
+                    pointLabels: '#d1d5db',
+                    ticks: '#9ca3af',
+                    ticksBackdrop: 'rgba(31, 41, 55, 0.75)',
+                    legend: '#f9fafb'
+                }
+            };
+
+            const ctx = document.getElementById('specRadarChart').getContext('2d');
+            const radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['প্রসেসর', 'র‍্যাম', 'LAN পোর্ট', 'অ্যান্টেনা', 'মেশ সাপোর্ট'],
+                    datasets: [{
+                        label: 'TP-Link Archer AX15',
+                        data: routerData['tp-link'].scores,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { r: { beginAtZero: true, max: 10, stepSize: 2 } },
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+
+            function updateChartTheme(isDarkMode) {
+                const colors = isDarkMode ? chartColors.dark : chartColors.light;
+                radarChart.options.scales.r.angleLines.color = colors.angleLines;
+                radarChart.options.scales.r.grid.color = colors.grid;
+                radarChart.options.scales.r.pointLabels.color = colors.pointLabels;
+                radarChart.options.scales.r.ticks.color = colors.ticks;
+                radarChart.options.scales.r.ticks.backdropColor = colors.ticksBackdrop;
+                radarChart.options.plugins.legend.labels.color = colors.legend;
+                radarChart.update();
+            }
+
+            function applyTheme(isDark) {
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    themeIcon.textContent = '☀️';
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    themeIcon.textContent = '🌙';
+                }
+                updateChartTheme(isDark);
+            }
+
+            themeToggle.addEventListener('click', () => {
+                const isDarkMode = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+                applyTheme(isDarkMode);
+            });
+
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(savedTheme === 'dark' || (savedTheme === null && prefersDark));
+
+            function updateChartData(routerKey) {
+                const data = routerData[routerKey];
+                radarChart.data.datasets[0].label = data.name;
+                radarChart.data.datasets[0].data = data.scores;
+                radarChart.update();
+            }
+
+            routerTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const routerKey = tab.dataset.router;
+                    routerTabs.forEach(t => t.classList.replace('tab-active', 'tab-inactive'));
+                    tab.classList.replace('tab-inactive', 'tab-active');
+                    updateRouterDetails(routerKey);
+                    updateChartData(routerKey);
+                });
+            });
+
+            useCaseBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const useCaseKey = btn.dataset.usecase;
+                    const recommendation = recommendationData[useCaseKey];
+                    useCaseBtns.forEach(b => b.classList.remove('recommendation-card-active'));
+                    btn.classList.add('recommendation-card-active');
+                    recommendationTextContainer.style.opacity = 0;
+                    setTimeout(() => {
+                        recommendationTextContainer.innerHTML = recommendation.text;
+                        recommendationTextContainer.style.opacity = 1;
+                    }, 300);
+                    const targetTab = document.querySelector(`.router-tab[data-router="${recommendation.router}"]`);
+                    if (targetTab) {
+                        targetTab.click();
+                        targetTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+
+            updateRouterDetails('tp-link');
+        });
+    </script>
+</body>
+
+</html>
